@@ -1,3 +1,16 @@
+function joinParts(first,count,open){
+ let reader=first.body.getReader(),part=0;
+ return {
+   async read(){
+      for(;;){
+         const r=await reader.read();
+         if(!r.done||++part>=count)return r;
+         reader=(await open(part)).body.getReader();
+      }
+   },
+   cancel:()=>reader.cancel()
+ };
+}
 // Download once, in parallel with survey construction. A local file, a
 // procedural preview and an intentionally empty car retain their old paths.
 // URL and byte bounds match the loader. On a bad response the caller can
@@ -13,9 +26,14 @@ export function deliveryQueue(manifest,location=window.location,base=document.ba
    const record={fraction:0,notify:()=>{}};
    const abort=new AbortController();
    const run=async()=>{
-      const res=await fetch(url,{mode:'same-origin',credentials:'same-origin',signal:abort.signal});
-      if(!res.ok)throw Error('Missing '+entry.id);
-      const reader=res.body?.getReader();
+      const get=async href=>{
+         const res=await fetch(href,{mode:'same-origin',credentials:'same-origin',signal:abort.signal});
+         if(!res.ok)throw Error('Missing '+entry.id);
+         return res;
+      };
+      // A file over the host's 25 MB limit is stored as numbered parts.
+      const res=await get(entry.parts?url+'.0':url);
+      const reader=entry.parts?joinParts(res,entry.parts,n=>get(url+'.'+n)):res.body?.getReader();
       let bytes=0,buffer;
       if(reader){
          const data=new Uint8Array(entry.size);

@@ -5,7 +5,8 @@ assert.deepEqual(readdirSync('web').sort(),['assets','index.html']);
 const manifest=JSON.parse(readFileSync('data/fleet.json'));
 let assets=0;
 for(const entry of Object.values(manifest).flat()){
- const bytes=readFileSync('web/assets/'+entry.path);
+ const live='web/assets/'+entry.path;
+ const bytes=entry.parts?Buffer.concat(Array.from({length:entry.parts},(_,n)=>readFileSync(live+'.'+n))):readFileSync(live);
  assert.equal(bytes.length,entry.size);assert.equal(createHash('sha256').update(bytes).digest('hex'),entry.sha);
  assets+=entry.size;
 }

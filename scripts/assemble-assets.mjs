@@ -11,6 +11,12 @@ export function assemble(){
    const {path,sha,size}=item;
    if(!/^[a-zA-Z0-9_/-]+[.][a-z0-9]+$/.test(path)||path.startsWith('/'))throw Error('Invalid asset '+path);
    const live='web/assets/'+path,locked='versions/assets/'+path;
+   if(item.parts){
+      const all=Buffer.concat(Array.from({length:item.parts},(_,n)=>readFileSync(live+'.'+n)));
+      if(all.length!==size||createHash('sha256').update(all).digest('hex')!==sha)throw Error('Missing or incomplete asset '+path);
+      bytes+=size;active.add(path.split('/')[0]);
+      continue;
+   }
    const src=existsSync(locked)?locked:live;
    if(!existsSync(src)||statSync(src).size!==size||createHash('sha256').update(readFileSync(src)).digest('hex')!==sha)
       throw Error('Missing or incomplete asset '+path);
