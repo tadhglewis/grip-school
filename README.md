@@ -33,9 +33,11 @@ On a hill, take the rope before you let off the brake, or you'll roll back.
 
 ## Run it locally
 
-The playable build is in `web/` and needs no build step:
+The game is served from `web/`. Its page, `web/index.html`, isn't kept in this repository, so build it first (Node 20+):
 
 ```sh
+npm ci
+npm run build
 npx serve web
 # or
 python3 -m http.server -d web 8000
@@ -43,14 +45,7 @@ python3 -m http.server -d web 8000
 
 Then open the printed URL (for example http://localhost:8000). A desktop browser with WebGPU or WebGL 2 is required; the full desktop download is about 140 MB, and phones load only the 4.6 MB entry page.
 
-To rebuild `web/index.html` from source (Node 20+):
-
-```sh
-npm ci
-node build.mjs
-```
-
-The build bundles `src/` and the baked map data in `data/` with esbuild and reproduces the shipped `web/index.html` byte for byte. The 3D models and textures in `web/assets/` are prebuilt. `scripts/` holds the map, terrain and texture generators (see [data/README.md](data/README.md)), and `tests/` holds the simulation and browser tests used during development. Some tests expect Playwright browsers or local capture folders that aren't part of this repo.
+The build bundles `src/` and the baked map data in `data/` with esbuild. The 3D models and textures in `web/assets/` are prebuilt. `scripts/` holds the map, terrain and texture generators (see [data/README.md](data/README.md)), and `tests/` holds the simulation and browser tests used during development. Some tests expect Playwright browsers or local capture folders that aren't part of this repo.
 
 Cheat: type **GRIPMAN** on the title screen, or open the game with `?unlock=all`, to unlock every class.
 
